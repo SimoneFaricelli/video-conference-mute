@@ -1,4 +1,6 @@
+using System.Windows;
 using System.Windows.Threading;
+using Vcm.App.Services;
 using Vcm.Core;
 
 namespace Vcm.App.Toolbar;
@@ -15,6 +17,7 @@ internal sealed class ToolbarManager : IDisposable
     private readonly List<ToolbarWindow> _windows = [];
     private bool _flashActive;
     private bool _enabled;
+    private bool? _lastShow;
 
     public ToolbarManager(VcmEngine engine, Func<VcmSettings> settings, Dispatcher dispatcher)
     {
@@ -85,20 +88,33 @@ internal sealed class ToolbarManager : IDisposable
             return;
         }
 
+        string hideMode = _settings().ToolbarHide;
         bool micMuted = _engine.MicrophoneMuted;
-        bool show = ToolbarLogic.ShouldShow(_settings().ToolbarHide, _engine.CameraInUse, _engine.CameraMuted, micMuted, _flashActive);
-        var visual = ToolbarLogic.GetVisual(micMuted, _engine.CameraInUse, _engine.CameraMuted);
-        bool dark = Services.SystemTheme.AppsUseDarkTheme;
+        bool cameraInUse = _engine.CameraInUse;
+        bool cameraMuted = _engine.CameraMuted;
+        bool show = ToolbarLogic.ShouldShow(hideMode, cameraInUse, cameraMuted, micMuted, _flashActive);
+        var visual = ToolbarLogic.GetVisual(micMuted, cameraInUse, cameraMuted);
+        bool dark = SystemTheme.AppsUseDarkTheme;
+
+        if (show != _lastShow)
+        {
+            _lastShow = show;
+            Logger.Info($"Toolbar {(show ? "shown" : "hidden")}: hide='{hideMode}', micMuted={micMuted}, " +
+                $"cameraInUse={cameraInUse}, cameraMuted={cameraMuted}, flash={_flashActive}");
+        }
 
         foreach (var window in _windows)
         {
             window.Render(visual, dark);
-            if (show && !window.IsVisible)
+            // Visibility is set synchronously by Show()/Hide(); IsVisible is computed by WPF from the presentation
+            // source and was not reliable right after the first Show(), which left the toolbar stuck on screen.
+            bool visible = window.Visibility == Visibility.Visible;
+            if (show && !visible)
             {
                 window.Show();
                 window.Reposition();
             }
-            else if (!show && window.IsVisible)
+            else if (!show && visible)
             {
                 window.Hide();
             }
@@ -109,6 +125,7 @@ internal sealed class ToolbarManager : IDisposable
     {
         foreach (var window in _windows) window.Close();
         _windows.Clear();
+        _lastShow = null;
     }
 
     public void Dispose()

@@ -64,7 +64,7 @@ real PC. Keep `%TEMP%\VCM.log` and `%ProgramData%\VCM\camera.log` at hand when s
   - "unmuted" visible while something is muted;
   - "muted" visible while something is on;
   - "After timeout" only flashes after changes.
-- [ ] Every change flashes the toolbar for half a second.
+- [ ] Every mute change flashes the toolbar for half a second; an app starting or stopping the camera does not.
 - [ ] Clicking the left half toggles the microphone, the right half the camera; clicks do not steal focus.
 - [ ] Dark and light theme follow Windows. The toolbar is not visible in a Teams/Zoom screen share.
 - [ ] "Camera not in use" is shown when no app streams from the virtual camera.

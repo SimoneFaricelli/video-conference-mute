@@ -148,6 +148,15 @@ public class VcmEngineTests
         f.Mic.IsMuted = true;
         f.Engine.OnCameraInUseChanged(wasInUse: false, isInUse: true);
         Assert.True(f.Mic.IsMuted);
+        Assert.Empty(f.Changes); // not a mute change: must not flash the toolbar
+    }
+
+    [Fact]
+    public void CameraStoppingUse_WithEverythingUnmuted_RaisesNoChange()
+    {
+        var f = new EngineFixture();
+        f.Engine.OnCameraInUseChanged(wasInUse: true, isInUse: false);
+        Assert.Empty(f.Changes);
     }
 
     [Fact]

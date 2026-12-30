@@ -44,7 +44,12 @@ internal sealed class AppController : IDisposable
         _engine.StateChanged += OnStateChanged;
         _microphones.MuteReported += _engine.OnMicrophoneMuteReported;
         _microphones.MuteReported += _ => RefreshIndicators();
-        _camera.InUseChanged += (was, now) => _engine.OnCameraInUseChanged(was, now);
+        _camera.InUseChanged += (was, now) =>
+        {
+            _engine.OnCameraInUseChanged(was, now);
+            // Applies the hide rules without a flash and updates the "camera not in use" label and the tray.
+            RefreshIndicators();
+        };
         _hotkeys.Pressed += OnHotkey;
         _hotkeys.PushToTalkReleased += () => { if (_running) _engine.PushToTalkUp(); };
         _toolbar.Clicked += device =>

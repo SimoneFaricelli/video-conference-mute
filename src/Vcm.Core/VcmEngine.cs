@@ -169,16 +169,14 @@ public sealed class VcmEngine
     /// <summary>
     /// When the last application stops using the camera, the call is assumed to be over and everything is unmuted,
     /// except with "hide when both are muted" (same rule as the original toolbar loop).
+    /// An application starting or stopping the camera is not a mute change: no <see cref="StateChanged"/> is raised
+    /// for it (it would flash the toolbar), so the caller refreshes the indicators itself.
     /// </summary>
     public void OnCameraInUseChanged(bool wasInUse, bool isInUse)
     {
         if (wasInUse && !isInUse && _settings().ToolbarHide != ToolbarHideModes.WhenBothMuted)
         {
             UnmuteAll(userInitiated: false);
-        }
-        else
-        {
-            StateChanged?.Invoke(new VcmStateChange(VcmDevice.Camera, _camera.IsMuted, UserInitiated: false));
         }
     }
 
