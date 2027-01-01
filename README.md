@@ -62,7 +62,7 @@ your existing PowerToys settings are imported automatically.
   - While muted, it shows an image of your choice (or black).
 - 🪟 **Toolbar**
   - Six positions, on the main monitor or on all monitors.
-  - Hide it never, when both are unmuted, when both are muted, or after a timeout.
+  - Hide it never, when both are unmuted, when both are muted, after a timeout, or always.
   - Click either half to toggle that device.
 - 🔁 **Smart toggling**
   - "Mute camera & microphone" acts on the microphone alone while the camera is idle.

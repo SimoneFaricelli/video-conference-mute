@@ -127,6 +127,7 @@ public class VcmEngineTests
     [InlineData(ToolbarHideModes.Never, true)]
     [InlineData(ToolbarHideModes.WhenBothUnmuted, true)]
     [InlineData(ToolbarHideModes.AfterTimeout, true)]
+    [InlineData(ToolbarHideModes.Always, true)]
     [InlineData(ToolbarHideModes.WhenBothMuted, false)]
     public void CameraStoppingUse_UnmutesAllExceptInMutedHideMode(string hideMode, bool expectUnmute)
     {

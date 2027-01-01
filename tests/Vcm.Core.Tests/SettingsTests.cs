@@ -86,6 +86,13 @@ public class SettingsTests
         Assert.Contains("\"toolbar_hide\": {\n      \"value\": \"When both camera and microphone are unmuted\"", json.ReplaceLineEndings("\n"));
     }
 
+    [Fact]
+    public void AlwaysHideToolbar_IsKept()
+    {
+        var s = SettingsSerializer.Deserialize("""{"properties":{"toolbar_hide":{"value":"Always"}}}""");
+        Assert.Equal(ToolbarHideModes.Always, s.ToolbarHide);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("not json")]

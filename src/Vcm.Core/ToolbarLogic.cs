@@ -58,6 +58,12 @@ public static class ToolbarLogic
     /// <param name="flashActive">Less than <see cref="FlashDuration"/> has passed since the last mute change.</param>
     public static bool ShouldShow(string hideMode, bool cameraInUse, bool cameraMuted, bool microphoneMuted, bool flashActive)
     {
+        // "Always": not even the short flash after a change.
+        if (hideMode == ToolbarHideModes.Always)
+        {
+            return false;
+        }
+
         bool show = hideMode switch
         {
             ToolbarHideModes.Never => true,

@@ -30,7 +30,10 @@ public static class ToolbarHideModes
     public const string WhenBothMuted = "When both camera and microphone are muted";
     public const string AfterTimeout = "After timeout";
 
-    public static readonly IReadOnlyList<string> All = [Never, WhenBothUnmuted, WhenBothMuted, AfterTimeout];
+    /// <summary>Added by the standalone app; PowerToys does not have it.</summary>
+    public const string Always = "Always";
+
+    public static readonly IReadOnlyList<string> All = [Never, WhenBothUnmuted, WhenBothMuted, AfterTimeout, Always];
 }
 
 /// <summary>Values of <c>startup_action</c>.</summary>

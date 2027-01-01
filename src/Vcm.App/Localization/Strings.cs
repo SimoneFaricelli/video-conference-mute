@@ -59,6 +59,7 @@ internal static class Strings
         ["When both camera and microphone are unmuted"] = "When both camera and microphone are unmuted",
         ["When both camera and microphone are muted"] = "When both camera and microphone are muted",
         ["After timeout"] = "After timeout",
+        ["Always"] = "Always",
 
         ["Behavior"] = "Behavior",
         ["StartupAction"] = "Startup action",
@@ -156,6 +157,7 @@ internal static class Strings
         ["When both camera and microphone are unmuted"] = "Quando camera e microfono sono entrambi attivi",
         ["When both camera and microphone are muted"] = "Quando camera e microfono sono entrambi disattivati",
         ["After timeout"] = "Dopo un timeout",
+        ["Always"] = "Sempre",
 
         ["Behavior"] = "Comportamento",
         ["StartupAction"] = "Azione all'avvio",

@@ -59,6 +59,19 @@ public class ToolbarLogicTests
         Assert.True(ToolbarLogic.ShouldShow(mode, true, false, false, flashActive: true));
     }
 
+    [Fact]
+    public void Visibility_AlwaysHide_NeverShows()
+    {
+        bool[] values = [false, true];
+        foreach (bool camInUse in values)
+        foreach (bool camMuted in values)
+        foreach (bool micMuted in values)
+        foreach (bool flash in values)
+        {
+            Assert.False(ToolbarLogic.ShouldShow(ToolbarHideModes.Always, camInUse, camMuted, micMuted, flash));
+        }
+    }
+
     [Theory]
     [InlineData(false, true, false, true, CameraVisualState.On)]
     [InlineData(false, true, true, true, CameraVisualState.Off)]
