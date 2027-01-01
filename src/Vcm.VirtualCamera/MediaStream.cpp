@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "MediaStream.h"
 #include "CameraReader.h"
+#include "Fade.h"
 #include "OverlayFrame.h"
 #include "PipeClient.h"
 
@@ -339,6 +340,7 @@ namespace vcm
         wil::unique_event frameEvent(wil::EventOptions::None);
         CameraReader camera;
         OverlayFrame overlay;
+        Fade fade;
         const ULONGLONG intervalMs = std::max<ULONGLONG>(1, static_cast<ULONGLONG>(format.FrameDuration() / 10'000));
         ULONGLONG lastDelivery = 0;
         ULONGLONG nextOpenAttempt = 0;
@@ -376,8 +378,10 @@ namespace vcm
             }
 
             // Physical camera: closed while muted with power-off, reopened on unmute or camera change.
-            bool wantCamera = !(state.muted && state.powerOffWhenMuted) && !link.empty();
-            if (camera.IsOpen() && (!wantCamera || camera.Link() != link || camera.HasFailed()))
+            // A fade to the overlay may keep an open camera a little longer, but never opens one.
+            bool mayOpen = !(state.muted && state.powerOffWhenMuted) && !link.empty();
+            bool mayStayOpen = mayOpen || (state.fadeTransitions && !fade.AtOverlay());
+            if (camera.IsOpen() && (!mayStayOpen || camera.Link() != link || camera.HasFailed()))
             {
                 if (camera.HasFailed()) nextOpenAttempt = now + ReopenDelayMs;
                 camera.Close();
@@ -394,7 +398,7 @@ namespace vcm
                     nextOpenAttempt = now + StallReopenDelayMs;
                 }
             }
-            if (wantCamera && !camera.IsOpen() && now >= nextOpenAttempt)
+            if (mayOpen && !camera.IsOpen() && now >= nextOpenAttempt)
             {
                 if (FAILED(camera.Open(link, format, frameEvent.get())))
                 {
@@ -404,12 +408,18 @@ namespace vcm
             }
 
             ComPtr<IMFSample> frame = camera.Take();
-            bool live = !state.muted && camera.IsOpen() && camera.HasDelivered();
+            bool cameraReady = camera.IsOpen() && camera.HasDelivered();
+            // Without a working camera there is nothing to fade from or to.
+            fade.Update(now, state.muted || !cameraReady, state.fadeTransitions && cameraReady);
 
-            if (live)
+            if (!fade.AtOverlay())
             {
                 // Real frames are paced by the camera.
-                if (frame && Deliver(allocator.Get(), format, frame.Get(), nullptr))
+                uint32_t weight = fade.Weight();
+                const auto* picture = weight > 0
+                    ? &overlay.Get(PipeClient::Instance().GetOverlay(), format.width, format.height)
+                    : nullptr;
+                if (frame && Deliver(allocator.Get(), format, frame.Get(), picture, weight))
                 {
                     lastDelivery = now;
                 }
@@ -430,7 +440,7 @@ namespace vcm
     }
 
     bool MediaStream::Deliver(IMFVideoSampleAllocator* allocator, const VideoFormat& format, IMFSample* cameraFrame,
-        const std::vector<uint8_t>* overlay)
+        const std::vector<uint8_t>* overlay, uint32_t overlayWeight)
     {
         ComPtr<IUnknown> token;
         {
@@ -447,9 +457,18 @@ namespace vcm
         HRESULT hr = allocator->AllocateSample(&sample);
         if (SUCCEEDED(hr))
         {
-            hr = cameraFrame
-                ? CopyNv12Sample(cameraFrame, format.width, format.height, sample.Get())
-                : CopyNv12ToSample(overlay->data(), static_cast<LONG>(format.width), format.width, format.height, sample.Get());
+            if (!cameraFrame)
+            {
+                hr = CopyNv12ToSample(overlay->data(), static_cast<LONG>(format.width), format.width, format.height, sample.Get());
+            }
+            else if (overlayWeight > 0)
+            {
+                hr = BlendNv12Sample(cameraFrame, overlay->data(), overlayWeight, format.width, format.height, sample.Get());
+            }
+            else
+            {
+                hr = CopyNv12Sample(cameraFrame, format.width, format.height, sample.Get());
+            }
         }
         if (SUCCEEDED(hr)) hr = sample->SetSampleTime(MFGetSystemTime());
         if (SUCCEEDED(hr)) hr = sample->SetSampleDuration(format.FrameDuration());

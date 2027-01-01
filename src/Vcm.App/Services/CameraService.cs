@@ -28,6 +28,7 @@ internal sealed class CameraService : ICameraController, IDisposable
     private CameraPipeServer? _pipe;
     private bool _muted;
     private bool _powerOffWhenMuted = true;
+    private bool _fadeTransitions;
     private string _sourceSymbolicLink = string.Empty;
     private string _overlayPath = string.Empty;
     private uint _overlayVersion;
@@ -74,8 +75,9 @@ internal sealed class CameraService : ICameraController, IDisposable
     }
 
     /// <summary>Creates the virtual camera and starts serving its media source.</summary>
-    public async Task StartAsync(string selectedCameraName, string overlayPath, bool powerOffWhenMuted)
+    public async Task StartAsync(string selectedCameraName, string overlayPath, bool powerOffWhenMuted, bool fadeTransitions)
     {
+        _fadeTransitions = fadeTransitions;
         _powerOffWhenMuted = powerOffWhenMuted;
         _overlayPath = overlayPath;
         _overlayVersion++;
@@ -112,6 +114,12 @@ internal sealed class CameraService : ICameraController, IDisposable
     public void UpdatePowerOff(bool powerOffWhenMuted)
     {
         _powerOffWhenMuted = powerOffWhenMuted;
+        _pipe?.UpdateState(BuildState());
+    }
+
+    public void UpdateFade(bool fadeTransitions)
+    {
+        _fadeTransitions = fadeTransitions;
         _pipe?.UpdateState(BuildState());
     }
 
@@ -160,7 +168,7 @@ internal sealed class CameraService : ICameraController, IDisposable
     }
 
     private byte[] BuildState() =>
-        CameraPipeProtocol.EncodeState(new(_muted, _powerOffWhenMuted, _overlayVersion, _sourceSymbolicLink));
+        CameraPipeProtocol.EncodeState(new(_muted, _powerOffWhenMuted, _fadeTransitions, _overlayVersion, _sourceSymbolicLink));
 
     private byte[] BuildOverlay()
     {

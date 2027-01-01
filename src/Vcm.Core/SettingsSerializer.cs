@@ -48,6 +48,7 @@ public static class SettingsSerializer
 
         settings.Enabled = ReadBool(props, "enabled") ?? settings.Enabled;
         settings.CameraPowerOffWhenMuted = ReadBool(props, "camera_power_off_when_muted") ?? settings.CameraPowerOffWhenMuted;
+        settings.CameraFadeTransitions = ReadBool(props, "camera_fade_transitions") ?? settings.CameraFadeTransitions;
         settings.TrayIconShowsState = ReadBool(props, "tray_icon_shows_state") ?? settings.TrayIconShowsState;
         settings.PlaySoundOnToggle = ReadBool(props, "play_sound_on_toggle") ?? settings.PlaySoundOnToggle;
         settings.EnforceMicrophoneMute = ReadBool(props, "enforce_microphone_mute") ?? settings.EnforceMicrophoneMute;
@@ -74,6 +75,7 @@ public static class SettingsSerializer
             ["startup_action"] = Value(settings.StartupAction),
             ["enabled"] = Value(settings.Enabled),
             ["camera_power_off_when_muted"] = Value(settings.CameraPowerOffWhenMuted),
+            ["camera_fade_transitions"] = Value(settings.CameraFadeTransitions),
             ["tray_icon_shows_state"] = Value(settings.TrayIconShowsState),
             ["play_sound_on_toggle"] = Value(settings.PlaySoundOnToggle),
             ["enforce_microphone_mute"] = Value(settings.EnforceMicrophoneMute),

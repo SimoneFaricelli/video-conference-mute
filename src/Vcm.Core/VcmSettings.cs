@@ -72,6 +72,7 @@ public sealed class VcmSettings
     // Settings added by the standalone app.
     public bool Enabled { get; set; } = true;
     public bool CameraPowerOffWhenMuted { get; set; } = true;
+    public bool CameraFadeTransitions { get; set; }
     public bool TrayIconShowsState { get; set; } = true;
     public bool PlaySoundOnToggle { get; set; }
     public bool EnforceMicrophoneMute { get; set; }

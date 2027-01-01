@@ -30,7 +30,7 @@ public static class CameraPipeProtocol
         InUse = 4,
     }
 
-    public readonly record struct CameraState(bool Muted, bool PowerOffWhenMuted, uint OverlayVersion, string SourceSymbolicLink);
+    public readonly record struct CameraState(bool Muted, bool PowerOffWhenMuted, bool FadeTransitions, uint OverlayVersion, string SourceSymbolicLink);
 
     public static byte[] EncodeState(CameraState state)
     {
@@ -38,6 +38,7 @@ public static class CameraPipeProtocol
         var payload = new byte[12 + link.Length];
         payload[0] = state.Muted ? (byte)1 : (byte)0;
         payload[1] = state.PowerOffWhenMuted ? (byte)1 : (byte)0;
+        payload[2] = state.FadeTransitions ? (byte)1 : (byte)0; // versions before 1.1.0 send 0 and ignore it
         BinaryPrimitives.WriteUInt32LittleEndian(payload.AsSpan(4), state.OverlayVersion);
         BinaryPrimitives.WriteUInt32LittleEndian(payload.AsSpan(8), (uint)(link.Length / 2));
         link.CopyTo(payload, 12);
@@ -50,7 +51,7 @@ public static class CameraPipeProtocol
         uint chars = BinaryPrimitives.ReadUInt32LittleEndian(payload[8..]);
         if (12 + chars * 2 > payload.Length) throw new InvalidDataException("Invalid symbolic link length");
         string link = Encoding.Unicode.GetString(payload.Slice(12, (int)chars * 2));
-        return new CameraState(payload[0] != 0, payload[1] != 0, BinaryPrimitives.ReadUInt32LittleEndian(payload[4..]), link);
+        return new CameraState(payload[0] != 0, payload[1] != 0, payload[2] != 0, BinaryPrimitives.ReadUInt32LittleEndian(payload[4..]), link);
     }
 
     public static byte[] EncodeOverlay(uint version, ReadOnlySpan<byte> image)

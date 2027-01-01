@@ -40,6 +40,8 @@ internal static class Strings
         ["ImagesFilter"] = "Images",
         ["PowerOff"] = "Turn off the webcam when muted",
         ["PowerOffDescription"] = "The webcam light goes off while muted; unmuting takes about half a second",
+        ["Fade"] = "Fade between webcam and image",
+        ["FadeDescription"] = "The picture changes gradually; after muting, the webcam stays visible for about 0.3 seconds",
         ["CameraUnsupportedOs"] = "The virtual camera requires Windows 11. Microphone muting works normally.",
         ["CameraNotInstalled"] = "The virtual camera is not installed. Reinstall VCM to enable camera muting.",
 
@@ -138,6 +140,8 @@ internal static class Strings
         ["ImagesFilter"] = "Immagini",
         ["PowerOff"] = "Spegni la webcam quando è disattivata",
         ["PowerOffDescription"] = "La spia della webcam si spegne; la riattivazione richiede circa mezzo secondo",
+        ["Fade"] = "Dissolvenza tra webcam e immagine",
+        ["FadeDescription"] = "Il passaggio è graduale; dopo la disattivazione la webcam resta visibile per circa 0,3 secondi",
         ["CameraUnsupportedOs"] = "La camera virtuale richiede Windows 11. La disattivazione del microfono funziona normalmente.",
         ["CameraNotInstalled"] = "La camera virtuale non è installata. Reinstalla VCM per abilitare la disattivazione della camera.",
 

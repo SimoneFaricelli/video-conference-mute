@@ -39,6 +39,7 @@ public class SettingsTests
         Assert.Equal(ToolbarHideModes.WhenBothUnmuted, s.ToolbarHide);
         Assert.Equal(StartupActions.Nothing, s.StartupAction);
         Assert.True(s.CameraPowerOffWhenMuted);
+        Assert.False(s.CameraFadeTransitions);
         Assert.False(s.PlaySoundOnToggle);
         Assert.False(s.EnforceMicrophoneMute);
     }
@@ -59,6 +60,7 @@ public class SettingsTests
         // Keys that PowerToys does not have keep their defaults.
         Assert.True(s.Enabled);
         Assert.True(s.CameraPowerOffWhenMuted);
+        Assert.False(s.CameraFadeTransitions);
     }
 
     [Fact]
@@ -68,6 +70,7 @@ public class SettingsTests
         s.PlaySoundOnToggle = true;
         s.EnforceMicrophoneMute = true;
         s.CameraPowerOffWhenMuted = false;
+        s.CameraFadeTransitions = true;
         s.TrayIconShowsState = false;
         s.Enabled = false;
 

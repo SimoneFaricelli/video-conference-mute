@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "OverlayFrame.h"
+#include "Fade.h"
 
 using Microsoft::WRL::ComPtr;
 
@@ -194,5 +195,34 @@ namespace vcm
         RETURN_IF_FAILED(input.Lock(buffer.Get(), static_cast<LONG>(width), false));
         RETURN_HR_IF(MF_E_BUFFERTOOSMALL, !input.Holds(width, height));
         return CopyNv12ToSample(input.Data(), input.Pitch(), width, height, destination);
+    }
+
+    HRESULT BlendNv12Sample(IMFSample* camera, const uint8_t* overlay, uint32_t overlayWeight, UINT32 width, UINT32 height,
+        IMFSample* destination)
+    {
+        ComPtr<IMFMediaBuffer> source;
+        RETURN_IF_FAILED(camera->ConvertToContiguousBuffer(&source));
+        LockedBuffer input;
+        RETURN_IF_FAILED(input.Lock(source.Get(), static_cast<LONG>(width), false));
+        RETURN_HR_IF(MF_E_BUFFERTOOSMALL, !input.Holds(width, height));
+
+        ComPtr<IMFMediaBuffer> buffer;
+        RETURN_IF_FAILED(destination->GetBufferByIndex(0, &buffer));
+        DWORD length = 0;
+        {
+            LockedBuffer target;
+            RETURN_IF_FAILED(target.Lock(buffer.Get(), static_cast<LONG>(width), true));
+            RETURN_HR_IF(MF_E_BUFFERTOOSMALL, !target.Holds(width, height));
+            // Luma rows, then interleaved chroma rows (height / 2) with the same pitch.
+            for (UINT32 row = 0; row < height + height / 2; row++)
+            {
+                BlendRow(target.Data() + static_cast<ptrdiff_t>(target.Pitch()) * row,
+                    input.Data() + static_cast<ptrdiff_t>(input.Pitch()) * row,
+                    overlay + static_cast<size_t>(width) * row, width, overlayWeight);
+            }
+            length = static_cast<DWORD>(target.Pitch()) * height * 3 / 2;
+        }
+        RETURN_IF_FAILED(buffer->SetCurrentLength(length));
+        return S_OK;
     }
 }

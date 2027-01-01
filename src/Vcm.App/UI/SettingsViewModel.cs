@@ -149,6 +149,12 @@ internal sealed class SettingsViewModel : INotifyPropertyChanged
         set => Update(s => s.CameraPowerOffWhenMuted = value);
     }
 
+    public bool CameraFadeTransitions
+    {
+        get => _settings.CameraFadeTransitions;
+        set => Update(s => s.CameraFadeTransitions = value);
+    }
+
     public string ToolbarPosition
     {
         get => _settings.ToolbarPosition;

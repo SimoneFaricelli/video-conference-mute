@@ -24,6 +24,7 @@ namespace vcm
         bool connected = false;
         bool muted = false;
         bool powerOffWhenMuted = true;
+        bool fadeTransitions = false;
         uint32_t overlayVersion = 0;
         std::wstring sourceLink;
     };

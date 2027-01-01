@@ -6,7 +6,8 @@ namespace vcm
 {
     // The single video stream of the virtual camera. A pump thread delivers one NV12 sample per client request:
     // the physical camera frame, or the overlay picture while muted. With "power off when muted" the physical camera
-    // is closed while muted and overlay frames are generated at the stream frame rate.
+    // is closed while muted and overlay frames are generated at the stream frame rate. With fade transitions the two
+    // pictures are mixed for a short time after a change, and the camera is closed only when the fade has ended.
     class MediaStream : public Microsoft::WRL::RuntimeClass<Microsoft::WRL::RuntimeClassFlags<Microsoft::WRL::ClassicCom>,
         Microsoft::WRL::ChainInterfaces<IMFMediaStream2, IMFMediaStream, IMFMediaEventGenerator>>
     {
@@ -45,7 +46,7 @@ namespace vcm
         void WaitForPumpStopped(std::unique_lock<std::mutex>& lock);
         void Pump(VideoFormat format, Microsoft::WRL::ComPtr<IMFVideoSampleAllocator> allocator, std::shared_ptr<wil::unique_event> stop);
         bool Deliver(IMFVideoSampleAllocator* allocator, const VideoFormat& format, IMFSample* cameraFrame,
-            const std::vector<uint8_t>* overlay);
+            const std::vector<uint8_t>* overlay, uint32_t overlayWeight = 0);
 
         mutable std::mutex m_lock;
         Microsoft::WRL::ComPtr<IMFMediaSource> m_parent;

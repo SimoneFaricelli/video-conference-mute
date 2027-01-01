@@ -26,4 +26,8 @@ namespace vcm
     // Copies an NV12 picture between buffers with possibly different pitches.
     HRESULT CopyNv12ToSample(const uint8_t* source, LONG sourcePitch, UINT32 width, UINT32 height, IMFSample* destination);
     HRESULT CopyNv12Sample(IMFSample* source, UINT32 width, UINT32 height, IMFSample* destination);
+
+    // Mixes a camera picture with a tightly packed overlay picture; `overlayWeight` goes from 0 to Fade::FullWeight.
+    HRESULT BlendNv12Sample(IMFSample* camera, const uint8_t* overlay, uint32_t overlayWeight, UINT32 width, UINT32 height,
+        IMFSample* destination);
 }

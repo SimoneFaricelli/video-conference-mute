@@ -71,7 +71,8 @@ internal sealed class AppController : IDisposable
     public async Task StartAsync()
     {
         Logger.Info($"VCM starting, settings: enabled={_settings.Enabled}");
-        await _camera.StartAsync(_settings.SelectedCamera, _settings.CameraOverlayImagePath, _settings.CameraPowerOffWhenMuted);
+        await _camera.StartAsync(_settings.SelectedCamera, _settings.CameraOverlayImagePath, _settings.CameraPowerOffWhenMuted,
+            _settings.CameraFadeTransitions);
         if (_settings.Enabled)
         {
             Enable();
@@ -130,6 +131,7 @@ internal sealed class AppController : IDisposable
         }
         if (old.CameraOverlayImagePath != _settings.CameraOverlayImagePath) _camera.UpdateOverlay(_settings.CameraOverlayImagePath);
         if (old.CameraPowerOffWhenMuted != _settings.CameraPowerOffWhenMuted) _camera.UpdatePowerOff(_settings.CameraPowerOffWhenMuted);
+        if (old.CameraFadeTransitions != _settings.CameraFadeTransitions) _camera.UpdateFade(_settings.CameraFadeTransitions);
         if (old.TrayIconShowsState != _settings.TrayIconShowsState) RefreshIndicators();
     }
 

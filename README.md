@@ -60,6 +60,7 @@ your existing PowerToys settings are imported automatically.
 - 📷 **Camera**
   - The **"VideoConference Mute"** virtual camera wraps your physical webcam.
   - While muted, it shows an image of your choice (or black).
+  - Optional short **fade** between the webcam and the image.
 - 🪟 **Toolbar**
   - Six positions, on the main monitor or on all monitors.
   - Hide it never, when both are unmuted, when both are muted, after a timeout, or always.

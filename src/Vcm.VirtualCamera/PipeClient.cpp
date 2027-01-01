@@ -286,6 +286,7 @@ namespace vcm
             state.connected = true;
             state.muted = payload[0] != 0;
             state.powerOffWhenMuted = payload[1] != 0;
+            state.fadeTransitions = payload[2] != 0;
             state.overlayVersion = GetU32(payload.data() + 4);
             state.sourceLink.assign(reinterpret_cast<const wchar_t*>(payload.data() + 12), chars);
             {

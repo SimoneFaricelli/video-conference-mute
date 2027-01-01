@@ -50,6 +50,12 @@ real PC. Keep `%TEMP%\VCM.log` and `%ProgramData%\VCM\camera.log` at hand when s
 - [ ] "Turn off the webcam when muted" on: the webcam light goes off while muted and comes back on unmute
       (overlay shown during the warm-up).
 - [ ] The same option off: the light stays on and only the picture changes.
+- [ ] "Fade between webcam and image" off (default): muting and unmuting change the picture at once.
+- [ ] The same option on:
+  - muting fades to the image in about 0.3 seconds and, with the webcam turned off when muted, the light then goes off;
+  - unmuting fades from the image to the webcam once the webcam delivers;
+  - muting and unmuting quickly reverses the fade without jumps;
+  - an app that starts streaming while muted never turns the webcam light on (webcam turned off when muted).
 - [ ] Joining calls several times (Teams, Meet in the browser): the real picture always appears within a few seconds
       of the call starting, without toggling the camera. If the physical camera delivers no frame, `camera.log`
       reports "No camera frame for … ms, reopening" and the picture comes back on its own.

@@ -220,7 +220,7 @@
                                            AutomationProperties.Name="{l:Loc OverlayPreview}" />
                                 </Border>
                                 <Separator Margin="-40,0,0,12" />
-                                <Grid Margin="0,0,0,4">
+                                <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -230,6 +230,18 @@
                                         <TextBlock Text="{l:Loc PowerOffDescription}" Style="{StaticResource CardDescription}" />
                                     </StackPanel>
                                     <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding CameraPowerOffWhenMuted}" OnContent="{l:Loc On}" OffContent="{l:Loc Off}" />
+                                </Grid>
+                                <Separator Margin="-40,0,0,12" />
+                                <Grid Margin="0,0,0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{l:Loc Fade}" Style="{StaticResource CardHeader}" />
+                                        <TextBlock Text="{l:Loc FadeDescription}" Style="{StaticResource CardDescription}" />
+                                    </StackPanel>
+                                    <ui:ToggleSwitch Grid.Column="1" IsChecked="{Binding CameraFadeTransitions}" OnContent="{l:Loc On}" OffContent="{l:Loc Off}" />
                                 </Grid>
                             </StackPanel>
                         </ui:CardExpander>
